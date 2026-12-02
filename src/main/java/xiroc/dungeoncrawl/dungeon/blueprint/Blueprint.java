@@ -81,8 +81,8 @@ public class Blueprint {
 
                 BlockStateProvider provider = templateBlockType.chooseProvider(primaryTheme, secondaryTheme);
                 BlockState state = templateBlock.block()
-                        .applyProperties(provider.get(position, random))
-                        .rotate(level, position, rotation);
+                        .applyProperties(provider.get(blockPosition, random))
+                        .rotate(level, blockPosition, rotation);
                 templateBlockType.handlePlacement(level, blockPosition, state, placementSettings.postProcess());
 
                 if (placementSettings.lootTable() != null && level.getBlockEntity(blockPosition) instanceof RandomizableContainerBlockEntity containerBlockEntity) {

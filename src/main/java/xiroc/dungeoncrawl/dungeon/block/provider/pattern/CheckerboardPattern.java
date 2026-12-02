@@ -8,7 +8,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import xiroc.dungeoncrawl.dungeon.block.provider.BlockStateProvider;
 
 public record CheckerboardPattern(BlockStateProvider block1, BlockStateProvider block2) implements BlockStateProvider {
-    public static final MapCodec<CheckerboardPattern> CODEC = RecordCodecBuilder.mapCodec(builder -> builder.group(
+    public static final MapCodec<CheckerboardPattern> MAP_CODEC = RecordCodecBuilder.mapCodec(builder -> builder.group(
             BlockStateProvider.CODEC.fieldOf("block_1").forGetter(CheckerboardPattern::block1),
             BlockStateProvider.CODEC.fieldOf("block_2").forGetter(CheckerboardPattern::block2)
     ).apply(builder, CheckerboardPattern::new));
@@ -24,6 +24,6 @@ public record CheckerboardPattern(BlockStateProvider block1, BlockStateProvider 
 
     @Override
     public MapCodec<? extends BlockStateProvider> type() {
-        return CODEC;
+        return MAP_CODEC;
     }
 }

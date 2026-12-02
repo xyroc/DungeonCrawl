@@ -29,6 +29,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import xiroc.dungeoncrawl.DungeonCrawl;
 import xiroc.dungeoncrawl.dungeon.block.provider.pattern.CheckerboardPattern;
+import xiroc.dungeoncrawl.dungeon.block.provider.pattern.StripesPattern;
 import xiroc.dungeoncrawl.init.ModRegistries;
 import xiroc.dungeoncrawl.util.StorageHelper;
 
@@ -38,7 +39,8 @@ public interface BlockStateProvider {
     static void register(RegisterEvent.RegisterHelper<MapCodec<? extends BlockStateProvider>> registry) {
         registry.register(DungeonCrawl.locate("block"), SingleBlock.VERBOSE_CODEC);
         registry.register(DungeonCrawl.locate("random_block"), RandomBlock.VERBOSE_CODEC);
-        registry.register(DungeonCrawl.locate("checkerboard"), CheckerboardPattern.CODEC);
+        registry.register(DungeonCrawl.locate("checkerboard"), CheckerboardPattern.MAP_CODEC);
+        registry.register(DungeonCrawl.locate("stripes"), StripesPattern.MAP_CODEC);
     }
 
     Codec<BlockStateProvider> VERBOSE_CODEC = Codec.lazyInitialized(() -> ModRegistries.BLOCK_STATE_PROVIDER_TYPE

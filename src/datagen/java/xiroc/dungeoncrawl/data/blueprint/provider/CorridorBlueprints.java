@@ -6,6 +6,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import xiroc.dungeoncrawl.data.SharedKeys;
 import xiroc.dungeoncrawl.data.blueprint.BlueprintKeys;
 import xiroc.dungeoncrawl.data.blueprint.TemplateKeys;
+import xiroc.dungeoncrawl.data.tags.BlockPoolTags;
+import xiroc.dungeoncrawl.datapack.registry.DatapackRegistries;
 import xiroc.dungeoncrawl.dungeon.block.provider.RandomBlock;
 import xiroc.dungeoncrawl.dungeon.blueprint.Blueprint;
 import xiroc.dungeoncrawl.dungeon.blueprint.BlueprintConfiguration;
@@ -19,6 +21,8 @@ import java.util.Optional;
 
 public interface CorridorBlueprints {
     static void generate(BootstrapContext<Blueprint> context) {
+        var blockPools = context.lookup(DatapackRegistries.BLOCK_STATE_POOLS);
+
         // Corridor Segments
         context.register(BlueprintKeys.Corridor.Segment.ARCH, new Blueprint(new BlueprintConfiguration.Builder()
                 .template(TemplateKeys.Corridor.Segment.ARCH)
@@ -36,11 +40,7 @@ public interface CorridorBlueprints {
         context.register(BlueprintKeys.Corridor.Side.CROPS, new Blueprint(new BlueprintConfiguration.Builder()
                 .template(TemplateKeys.Corridor.Side.CROPS)
                 .mapBlock(Blocks.LIME_STAINED_GLASS, new FixedTemplateBlockType(new RandomBlock(new IRandom.Builder<BlockState>()
-                        .add(Blocks.CAVE_AIR.defaultBlockState(), 2)
-                        .add(Blocks.WHEAT.defaultBlockState())
-                        .add(Blocks.CARROTS.defaultBlockState())
-                        .add(Blocks.POTATOES.defaultBlockState())
-                        .add(Blocks.BEETROOTS.defaultBlockState())
+                        .setPools(blockPools.getOrThrow(BlockPoolTags.FARMLAND_CROPS))
                         .build())))
                 .build()));
 
@@ -58,21 +58,7 @@ public interface CorridorBlueprints {
                         new PlacementSettings(Optional.of(SharedKeys.Anchor.Feature.FLOWER_POT), new Constant(1)),
                         Blocks.PODZOL,
                         new RandomBlock(new IRandom.Builder<BlockState>()
-                                .add(Blocks.ROSE_BUSH.defaultBlockState(), 2)
-                                .add(Blocks.LILAC.defaultBlockState(), 2)
-                                .add(Blocks.PEONY.defaultBlockState(), 2)
-                                .add(Blocks.DANDELION.defaultBlockState())
-                                .add(Blocks.OXEYE_DAISY.defaultBlockState())
-                                .add(Blocks.RED_TULIP.defaultBlockState())
-                                .add(Blocks.ORANGE_TULIP.defaultBlockState())
-                                .add(Blocks.WHITE_TULIP.defaultBlockState())
-                                .add(Blocks.PINK_TULIP.defaultBlockState())
-                                .add(Blocks.POPPY.defaultBlockState())
-                                .add(Blocks.CORNFLOWER.defaultBlockState())
-                                .add(Blocks.LILY_OF_THE_VALLEY.defaultBlockState())
-                                .add(Blocks.AZURE_BLUET.defaultBlockState())
-                                .add(Blocks.ALLIUM.defaultBlockState())
-                                .add(Blocks.DEAD_BUSH.defaultBlockState())
+                                .setPools(blockPools.getOrThrow(BlockPoolTags.PODZOL_FLOWERS))
                                 .build())))
                 .build()));
 

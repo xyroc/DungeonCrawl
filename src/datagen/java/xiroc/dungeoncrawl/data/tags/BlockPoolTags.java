@@ -25,10 +25,14 @@ public class BlockPoolTags extends TagsProvider<IRandom<BlockState>> {
     }
 
     public static final TagKey<IRandom<BlockState>> FARMLAND_CROPS = key(BlockPoolKeys.FARMLAND_CROPS.location());
+    public static final TagKey<IRandom<BlockState>> PODZOL_FLOWERS = key(BlockPoolKeys.PODZOL_FLOWERS.location());
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
         tag(FARMLAND_CROPS)
                 .add(BlockPoolKeys.FARMLAND_CROPS);
+
+        tag(PODZOL_FLOWERS)
+                .add(BlockPoolKeys.PODZOL_FLOWERS);
     }
 }

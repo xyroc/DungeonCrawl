@@ -1,4 +1,7 @@
 {
+  "default_placement_settings": {
+    "fill_air": true
+  },
   "features": [
     {
       "type": "dungeoncrawl:chest",

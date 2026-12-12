@@ -358,6 +358,7 @@ public interface RoomBlueprints {
                         .add(blueprints.getOrThrow(BlueprintKeys.Part.FLOOR_5x5_FRAGILE))
                         .build()))
                 .noGlobalDefaultPlacementSettings()
+                .defaultPlacementSettings(TemplateBlockPlacementSettings.SOLID_PLACEMENT)
                 .configureBlock(Blocks.COBBLESTONE, TemplateBlockPlacementSettings.NON_SOLID_PLACEMENT)
                 .configureBlock(Blocks.COBBLESTONE_STAIRS, TemplateBlockPlacementSettings.NON_SOLID_PLACEMENT)
                 .build()));

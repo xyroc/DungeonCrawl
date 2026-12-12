@@ -131,10 +131,15 @@ public interface TemplateKeys {
 
             ResourceLocation BASE = DataGen.resource(__SIDE__, "base");
             ResourceLocation CROPS = DataGen.resource(__SIDE__, "crops");
-            ResourceLocation DOOR = DataGen.resource(__SIDE__, "door");
             ResourceLocation FIRE = DataGen.resource(__SIDE__, "fire");
             ResourceLocation FLOWER_POT = DataGen.resource(__SIDE__, "flower_pot");
             ResourceLocation MASONRY = DataGen.resource(__SIDE__, "masonry");
+
+            ResourceLocation __ENTRANCE__ = DataGen.resource(__SIDE__, "entrance");
+            ResourceLocation ENTRANCE_BARRED = DataGen.resource(__ENTRANCE__, "barred");
+            ResourceLocation ENTRANCE_BOOKSHELF = DataGen.resource(__ENTRANCE__, "bookshelf");
+            ResourceLocation ENTRANCE_DOOR = DataGen.resource(__ENTRANCE__, "door");
+            ResourceLocation ENTRANCE_SEALED = DataGen.resource(__ENTRANCE__, "sealed");
         }
 
         interface Segment {

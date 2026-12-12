@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import org.jetbrains.annotations.Nullable;
@@ -24,7 +25,9 @@ import xiroc.dungeoncrawl.dungeon.theme.SecondaryTheme;
 import xiroc.dungeoncrawl.dungeon.type.SecretRoom;
 import xiroc.dungeoncrawl.dungeon.type.level.CorridorStyle;
 import xiroc.dungeoncrawl.util.CoordinateSpace;
+import xiroc.dungeoncrawl.util.bounds.Bounded;
 import xiroc.dungeoncrawl.util.bounds.BoundingBoxBuilder;
+import xiroc.dungeoncrawl.util.random.IRandom;
 import xiroc.dungeoncrawl.worldgen.DungeonWorldGenContext;
 
 import java.util.ArrayList;
@@ -32,13 +35,10 @@ import java.util.List;
 import java.util.function.Consumer;
 
 public class CorridorElement extends DungeonElement {
-    private static final int FRAGMENT_LENGTH = 3;
-
     private final GeneratorContext context;
     private final Direction direction;
     private final BlockPos start;
     private final CorridorStyle style;
-    private final int fragmentationStart; // Offset from the start of the corridor at which fragments are beginning to be inserted
 
     private final List<Fragment> fragments;
     private final List<DungeonComponent> additionalComponents;
@@ -49,9 +49,8 @@ public class CorridorElement extends DungeonElement {
         this.start = start;
         this.direction = direction;
         this.style = context.levelGenerator().levelType.corridorStyles().roll(context.levelGenerator().random);
-        this.fragmentationStart = (length() % FRAGMENT_LENGTH) / 2;
         this.fragments = new ArrayList<>();
-        this.additionalComponents = new ArrayList<>(0);
+        this.additionalComponents = new ArrayList<>();
         fragment();
     }
 
@@ -59,52 +58,106 @@ public class CorridorElement extends DungeonElement {
         return direction.getAxis() == Direction.Axis.X ? boundingBox.getXSpan() : boundingBox.getZSpan();
     }
 
+    private int lengthInCorridorDirection(Bounded bounded) {
+        return this.direction.getAxis() == Direction.Axis.X ? bounded.xSpan() : bounded.zSpan();
+    }
+
+    private record PreliminaryFragment(Holder<Blueprint> blueprint, BlockPos.MutableBlockPos position, Rotation rotation, CorridorStyle.Segment segment) {
+    }
+
     private void fragment() {
-        int remaining = length() - fragmentationStart;
-        final BlockPos.MutableBlockPos pos = start.mutable().move(direction, fragmentationStart);
+        final int segmentCount = style.segments().size();
+
+        if (segmentCount == 0) {
+            return;
+        }
+
+        final LevelGenerator levelGenerator = context.levelGenerator();
+        final List<PreliminaryFragment> preliminaryFragments = new ArrayList<>();
+        final BlockPos.MutableBlockPos cursor = start.mutable();
 
         int currentSegment = 0;
-        final int segments = style.segments().size();
+        if (style.shuffleStart()) {
+            currentSegment = levelGenerator.random.nextInt(segmentCount);
+        }
+        int totalSegmentLength = 0;
+        int remainingDistance = length();
+        while (remainingDistance > 0) {
+            final CorridorStyle.Segment segment = style.segments().get(currentSegment);
+            final Holder<Blueprint> base = segment.variants().roll(levelGenerator.random);
+            final Blueprint baseBlueprint = base.value();
 
-        while (remaining >= FRAGMENT_LENGTH) {
-            final Holder<Blueprint> segmentDelegate = style.segments().get(currentSegment).roll(context.levelGenerator().random);
-            final Blueprint segment = segmentDelegate.value();
-
-            final Anchor attachmentPoint = new Anchor(pos.relative(direction.getOpposite()), direction);
-            final List<Anchor> corridorAnchors = segment.anchors().get(BuiltinAnchorTypes.CORRIDOR);
+            final Anchor attachmentPoint = new Anchor(cursor.relative(direction.getOpposite()), direction);
+            final List<Anchor> corridorAnchors = baseBlueprint.anchors().get(BuiltinAnchorTypes.CORRIDOR);
 
             boolean placementFailed = false;
 
             if (corridorAnchors == null || corridorAnchors.isEmpty()) {
-                DungeonCrawl.LOGGER.warn("Corridor segment blueprint {} does not have any anchors of the type {} and can therefore not generate.", segmentDelegate.getKey(),
+                DungeonCrawl.LOGGER.warn("Corridor segment blueprint {} does not have any anchors of the type {} and can therefore not generate.", base.getKey(),
                         BuiltinAnchorTypes.CORRIDOR);
                 placementFailed = true;
             }
 
+            int segmentLength = 0;
+
             if (!placementFailed) {
                 final Anchor corridorAnchor = corridorAnchors.get(context.levelGenerator().random.nextInt(corridorAnchors.size()));
-                final var placement = corridorAnchor.latchOnto(attachmentPoint, segmentDelegate.value());
-                final BlueprintPiece corridor = context.levelGenerator().assemblePiece(segmentDelegate, placement.getFirst(), placement.getSecond(), start.getY());
-                if (corridor != null) {
-                    fragments.add(new Fragment(corridor));
-                } else {
+                final var placement = corridorAnchor.latchOnto(attachmentPoint, baseBlueprint);
+                final BoundingBoxBuilder bounds = baseBlueprint.boundingBox(placement.getSecond()).move(placement.getFirst());
+                if (!bounds.encapsulatedBy(this.boundingBox)) {
                     placementFailed = true;
+                } else {
+                    segmentLength = lengthInCorridorDirection(bounds);
+                    if (segmentLength > remainingDistance) {
+                        placementFailed = true;
+                    } else {
+                        preliminaryFragments.add(new PreliminaryFragment(base, placement.getFirst(), placement.getSecond(), segment));
+                    }
                 }
             }
 
             if (placementFailed) {
-                additionalComponents.add(new TunnelComponent(pos, direction, FRAGMENT_LENGTH, 5, 2));
+                break;
             }
-            pos.move(direction, FRAGMENT_LENGTH);
+            cursor.move(direction, segmentLength);
 
-            remaining -= FRAGMENT_LENGTH;
-            currentSegment = (currentSegment + 1) % segments;
+            remainingDistance -= segmentLength;
+            totalSegmentLength += segmentLength;
+            currentSegment = (currentSegment + 1) % segmentCount;
+        }
+
+        int offset = (length() - totalSegmentLength) / 2;
+
+        if (offset > 0) {
+            additionalComponents.add(new TunnelComponent(start, direction, offset, 5, 2));
+        }
+        int remainingLength = length() - totalSegmentLength - offset;
+        if (remainingLength > 0) {
+            additionalComponents.add(new TunnelComponent(start.relative(direction, totalSegmentLength + offset), direction, remainingLength, 5, 2));
+        }
+
+        for (PreliminaryFragment preliminaryFragment : preliminaryFragments) {
+            preliminaryFragment.position.move(this.direction, offset);
+            BlueprintPiece piece = levelGenerator.assemblePiece(preliminaryFragment.blueprint, preliminaryFragment.position, preliminaryFragment.rotation, start.getY());
+            if (piece != null) {
+                fragments.add(new Fragment(piece, preliminaryFragment.segment));
+            } else {
+                int length = lengthInCorridorDirection(preliminaryFragment.blueprint.value()
+                        .boundingBox(preliminaryFragment.rotation)
+                        .move(preliminaryFragment.position));
+                additionalComponents.add(new TunnelComponent(preliminaryFragment.position, direction, length, 5, 2));
+            }
         }
     }
 
     private void addSideSegments() {
         final LevelGenerator levelGenerator = context.levelGenerator();
         for (Fragment fragment : this.fragments) {
+            final IRandom<Holder<Blueprint>> sideSegmentVariants = fragment.segment.sideSegments();
+            if (sideSegmentVariants == null) {
+                continue;
+            }
+
             final Blueprint mainSegment = fragment.piece.base.blueprint().value();
             final CoordinateSpace coordinateSpace = mainSegment.coordinateSpace(fragment.piece.base.position());
 
@@ -114,7 +167,7 @@ public class CorridorElement extends DungeonElement {
                     // Side segments must be horizontal and perpendicular to the corridor's direction.
                     continue;
                 }
-                final BlueprintComponent sideSegment = createSideSegment(style.sideSegments().roll(levelGenerator.random), attachmentPoint);
+                final BlueprintComponent sideSegment = createSideSegment(sideSegmentVariants.roll(levelGenerator.random), attachmentPoint);
 
                 if (sideSegment != null) {
                     fragment.piece.addComponent(sideSegment);
@@ -186,13 +239,17 @@ public class CorridorElement extends DungeonElement {
             final Fragment fragment = fragments.get(random.nextInt(fragments.size()));
             final List<Anchor> junctures = fragment.unusedJunctures;
             final CoordinateSpace coordinateSpace = fragment.piece.base.blueprint().value().coordinateSpace(fragment.piece.base.position());
+            final IRandom<Holder<Blueprint>> entranceVariants = room.visibleEntrance() ? fragment.segment.visibleEntrances() : fragment.segment.hiddenEntrances();
+            if (entranceVariants == null) {
+                continue;
+            }
 
             for (int junctureAttempt = 0; junctureAttempt < junctures.size(); junctureAttempt++) {
                 final int chosenJuncture = random.nextInt(junctures.size());
                 final Anchor juncture = junctures.get(chosenJuncture);
                 final Anchor attachmentPoint = coordinateSpace.rotateAndTranslateToOrigin(juncture, fragment.piece.base.rotation());
 
-                final BlueprintComponent entranceSegment = attachSecretRoomWithEntrance(room, attachmentPoint);
+                final BlueprintComponent entranceSegment = attachSecretRoomWithEntrance(room, attachmentPoint, entranceVariants);
                 if (entranceSegment != null) {
                     fragment.piece.addComponent(entranceSegment);
                     junctures.remove(chosenJuncture);
@@ -204,9 +261,9 @@ public class CorridorElement extends DungeonElement {
     }
 
     @Nullable
-    private BlueprintComponent attachSecretRoomWithEntrance(SecretRoom room, Anchor attachmentPoint) {
+    private BlueprintComponent attachSecretRoomWithEntrance(SecretRoom room, Anchor attachmentPoint, IRandom<Holder<Blueprint>> entranceVariants) {
         final LevelGenerator levelGenerator = context.levelGenerator();
-        final Holder<Blueprint> entranceBlueprint = room.entrances().roll(levelGenerator.random);
+        final Holder<Blueprint> entranceBlueprint = entranceVariants.roll(levelGenerator.random);
 
         final BlueprintComponent entranceSegment = createSideSegment(entranceBlueprint, attachmentPoint);
         if (entranceSegment == null) {
@@ -247,9 +304,7 @@ public class CorridorElement extends DungeonElement {
         final NodeElement node = NodeElement.attachRoom(context, roomAttachmentPoint, roomVariant, 0);
 
         if (node != null) {
-            // TODO: create component dungeon element type, instantiate one to hold the tunnel
-            node.piece().addComponent(tunnelComponent);
-            node.piece().updateBoundingBox();
+            context.dungeonPlan().add(new ComponentElement(tunnelComponent, context));
             return true;
         }
 
@@ -261,31 +316,24 @@ public class CorridorElement extends DungeonElement {
         addSideSegments();
         fragments.forEach(fragment -> consumer.accept(fragment.piece));
 
-        final LevelGenerator levelGenerator = context.levelGenerator();
-        final Holder<PrimaryTheme> primaryTheme = levelGenerator.primaryTheme;
-        final Holder<SecondaryTheme> secondaryTheme = levelGenerator.secondaryTheme;
-        final int stage = levelGenerator.stage;
-        final DungeonWorldGenContext tunnelGenContext = new DungeonWorldGenContext(primaryTheme, secondaryTheme, start.getY() - 1, stage);
-
-        if (fragmentationStart > 0) {
-            consumer.accept(new DungeonPiece(new TunnelComponent(start, direction, fragmentationStart, 5, 2), tunnelGenContext));
-        }
-        final int remaining = (length() - fragmentationStart) % FRAGMENT_LENGTH;
-        if (remaining > 0) {
-            consumer.accept(new DungeonPiece(new TunnelComponent(start.relative(direction, length() - remaining), direction, remaining, 5, 2), tunnelGenContext));
-        }
-
         if (!additionalComponents.isEmpty()) {
+            final LevelGenerator levelGenerator = context.levelGenerator();
+            final Holder<PrimaryTheme> primaryTheme = levelGenerator.primaryTheme;
+            final Holder<SecondaryTheme> secondaryTheme = levelGenerator.secondaryTheme;
+            final int stage = levelGenerator.stage;
+            final DungeonWorldGenContext tunnelGenContext = new DungeonWorldGenContext(primaryTheme, secondaryTheme, start.getY() - 1, stage);
             consumer.accept(DungeonPiece.withComponents(additionalComponents, tunnelGenContext));
         }
     }
 
     private static class Fragment {
         public final BlueprintPiece piece;
+        public final CorridorStyle.Segment segment;
         public final List<Anchor> unusedJunctures;
 
-        public Fragment(BlueprintPiece piece) {
+        public Fragment(BlueprintPiece piece, CorridorStyle.Segment segment) {
             this.piece = piece;
+            this.segment = segment;
             var junctures = piece.base.blueprint().value().anchors().get(BuiltinAnchorTypes.JUNCTURE);
             this.unusedJunctures = junctures != null ? new ArrayList<>(junctures) : new ArrayList<>(0);
         }

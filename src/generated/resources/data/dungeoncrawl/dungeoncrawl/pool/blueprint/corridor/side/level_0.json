@@ -1,0 +1,23 @@
+[
+  {
+    "blueprint": "dungeoncrawl:corridor/side/base",
+    "weight": 4
+  },
+  {
+    "blueprint": "dungeoncrawl:corridor/side/crops",
+    "weight": 2
+  },
+  {
+    "blueprint": "dungeoncrawl:corridor/side/fire",
+    "weight": 2
+  },
+  {
+    "blueprint": "dungeoncrawl:corridor/side/flower_pot",
+    "weight": 2
+  },
+  {
+    "blueprint": "dungeoncrawl:corridor/side/masonry",
+    "weight": 4
+  },
+  "dungeoncrawl:corridor/side/entrance/bookshelf"
+]

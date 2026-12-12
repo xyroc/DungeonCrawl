@@ -5,32 +5,28 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Holder;
 import org.jetbrains.annotations.Nullable;
 import xiroc.dungeoncrawl.dungeon.blueprint.Blueprint;
-import xiroc.dungeoncrawl.util.StorageHelper;
 import xiroc.dungeoncrawl.util.random.IRandom;
 import xiroc.dungeoncrawl.util.random.value.RandomValue;
 
 import java.util.Objects;
 import java.util.Optional;
 
-public record SecretRoom(IRandom<Holder<Blueprint>> variants, @Nullable RandomValue level, RandomValue amount,
-                         IRandom<Holder<Blueprint>> entrances) {
-    public static final Codec<SecretRoom> CODEC = Builder.CODEC.comapFlatMap(StorageHelper.tryToApply(Builder::build), Builder::fromInstance);
+public record SecretRoom(IRandom<Holder<Blueprint>> variants, @Nullable RandomValue level, RandomValue amount, boolean visibleEntrance) {
+    public static final Codec<SecretRoom> CODEC = RecordCodecBuilder.create(builder -> builder.group(
+            Blueprint.RANDOM_HOLDER_CODEC.fieldOf("variants").forGetter(SecretRoom::variants),
+            RandomValue.CODEC.optionalFieldOf("level").forGetter(secretRoom -> Optional.ofNullable(secretRoom.level())),
+            RandomValue.CODEC.fieldOf("amount").forGetter(SecretRoom::amount),
+            Codec.BOOL.fieldOf("visible_entrance").forGetter(SecretRoom::visibleEntrance)
+    ).apply(builder, (variants, level, amount, visibleEntrance) ->
+            new SecretRoom(
+                    variants,
+                    level.orElse(null),
+                    amount,
+                    visibleEntrance
+            )
+    ));
 
     public static class Builder {
-        public static final Codec<Builder> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                RandomValue.CODEC.optionalFieldOf("level").forGetter(builder -> Optional.ofNullable(builder.level)),
-                RandomValue.CODEC.fieldOf("amount").forGetter(builder -> builder.amount),
-                Blueprint.RANDOM_HOLDER_CODEC.fieldOf("variants").forGetter(builder -> builder.variants),
-                Blueprint.RANDOM_HOLDER_CODEC.fieldOf("entrances").forGetter(builder -> builder.entrances)
-        ).apply(instance, (level, amount, variants, entrances) -> {
-            final Builder builder = new Builder();
-            builder.level = level.orElse(null);
-            builder.amount = amount;
-            builder.variants = variants;
-            builder.entrances = entrances;
-            return builder;
-        }));
-
         @Nullable
         private IRandom<Holder<Blueprint>> variants;
         @Nullable
@@ -38,16 +34,7 @@ public record SecretRoom(IRandom<Holder<Blueprint>> variants, @Nullable RandomVa
         @Nullable
         private RandomValue amount;
         @Nullable
-        private IRandom<Holder<Blueprint>> entrances;
-
-        public static Builder fromInstance(SecretRoom instance) {
-            final Builder builder = new Builder();
-            builder.variants = instance.variants;
-            builder.level = instance.level;
-            builder.amount = instance.amount;
-            builder.entrances = instance.entrances;
-            return builder;
-        }
+        private Boolean visibleEntrance;
 
         public Builder variants(IRandom<Holder<Blueprint>> variants) {
             this.variants = variants;
@@ -64,16 +51,16 @@ public record SecretRoom(IRandom<Holder<Blueprint>> variants, @Nullable RandomVa
             return this;
         }
 
-        public Builder entrances(IRandom<Holder<Blueprint>> entrances) {
-            this.entrances = entrances;
+        public Builder visibleEntrance(boolean visible) {
+            this.visibleEntrance = visible;
             return this;
         }
 
         public SecretRoom build() {
             Objects.requireNonNull(variants, "No variants were specified");
             Objects.requireNonNull(amount, "No amount was specified");
-            Objects.requireNonNull(entrances, "No entrance segments were specified");
-            return new SecretRoom(variants, level, amount, entrances);
+            Objects.requireNonNull(visibleEntrance, "Entrance visibility was not specified");
+            return new SecretRoom(variants, level, amount, visibleEntrance);
         }
     }
 }

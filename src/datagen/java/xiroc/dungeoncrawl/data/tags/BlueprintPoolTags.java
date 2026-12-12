@@ -20,6 +20,12 @@ import java.util.concurrent.CompletableFuture;
 public class BlueprintPoolTags extends TagsProvider<IRandom<Holder<Blueprint>>> {
     public static final TagKey<IRandom<Holder<Blueprint>>> CEILING_CENTERED_5X5 = key(BlueprintPools.CEILING_CENTERED_5X5);
 
+    public static final TagKey<IRandom<Holder<Blueprint>>> CORRIDOR_SEGMENT_ARCH_LEVEL_0 = key(BlueprintPools.CORRIDOR_SEGMENT_ARCH_LEVEL_0);
+    public static final TagKey<IRandom<Holder<Blueprint>>> CORRIDOR_SEGMENT_BASE_LEVEL_0 = key(BlueprintPools.CORRIDOR_SEGMENT_BASE_LEVEL_0);
+    public static final TagKey<IRandom<Holder<Blueprint>>> CORRIDOR_SIDE_LEVEL_0 = key(BlueprintPools.CORRIDOR_SIDE_LEVEL_0);
+    public static final TagKey<IRandom<Holder<Blueprint>>> CORRIDOR_SIDE_ENTRANCE_HIDDEN_LEVEL_0 = key(BlueprintPools.CORRIDOR_SIDE_ENTRANCE_HIDDEN_LEVEL_0);
+    public static final TagKey<IRandom<Holder<Blueprint>>> CORRIDOR_SIDE_ENTRANCE_VISIBLE_LEVEL_0 = key(BlueprintPools.CORRIDOR_SIDE_ENTRANCE_VISIBLE_LEVEL_0);
+
     public static final TagKey<IRandom<Holder<Blueprint>>> CRYPT_CEILING_CENTERED_5X5 = key(BlueprintPools.CRYPT_CEILING_CENTERED_5X5);
     public static final TagKey<IRandom<Holder<Blueprint>>> CRYPT_WALL = key(BlueprintPools.CRYPT_WALL);
     public static final TagKey<IRandom<Holder<Blueprint>>> CRYPT_SARCOPHAGUS_SMALL = key(BlueprintPools.CRYPT_SARCOPHAGUS_SMALL);
@@ -34,6 +40,21 @@ public class BlueprintPoolTags extends TagsProvider<IRandom<Holder<Blueprint>>> 
     protected void addTags(HolderLookup.Provider provider) {
         tag(CEILING_CENTERED_5X5)
                 .add(BlueprintPools.CEILING_CENTERED_5X5);
+
+        tag(CORRIDOR_SEGMENT_ARCH_LEVEL_0)
+                .add(BlueprintPools.CORRIDOR_SEGMENT_ARCH_LEVEL_0);
+
+        tag(CORRIDOR_SEGMENT_BASE_LEVEL_0)
+                .add(BlueprintPools.CORRIDOR_SEGMENT_BASE_LEVEL_0);
+
+        tag(CORRIDOR_SIDE_LEVEL_0)
+                .add(BlueprintPools.CORRIDOR_SIDE_LEVEL_0);
+
+        tag(CORRIDOR_SIDE_ENTRANCE_HIDDEN_LEVEL_0)
+                .add(BlueprintPools.CORRIDOR_SIDE_ENTRANCE_HIDDEN_LEVEL_0);
+
+        tag(CORRIDOR_SIDE_ENTRANCE_VISIBLE_LEVEL_0)
+                .add(BlueprintPools.CORRIDOR_SIDE_ENTRANCE_VISIBLE_LEVEL_0);
 
         tag(CRYPT_CEILING_CENTERED_5X5)
                 .addTag(CEILING_CENTERED_5X5)

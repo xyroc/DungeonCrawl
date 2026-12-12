@@ -107,10 +107,14 @@ public interface BlueprintKeys {
         interface Side {
             ResourceKey<Blueprint> BASE = key(TemplateKeys.Corridor.Side.BASE);
             ResourceKey<Blueprint> CROPS = key(TemplateKeys.Corridor.Side.CROPS);
-            ResourceKey<Blueprint> DOOR = key(TemplateKeys.Corridor.Side.DOOR);
             ResourceKey<Blueprint> FIRE = key(TemplateKeys.Corridor.Side.FIRE);
             ResourceKey<Blueprint> FLOWER_POT = key(TemplateKeys.Corridor.Side.FLOWER_POT);
             ResourceKey<Blueprint> MASONRY = key(TemplateKeys.Corridor.Side.MASONRY);
+
+            ResourceKey<Blueprint> ENTRANCE_BARRED = key(TemplateKeys.Corridor.Side.ENTRANCE_BARRED);
+            ResourceKey<Blueprint> ENTRANCE_BOOKSHELF = key(TemplateKeys.Corridor.Side.ENTRANCE_BOOKSHELF);
+            ResourceKey<Blueprint> ENTRANCE_DOOR = key(TemplateKeys.Corridor.Side.ENTRANCE_DOOR);
+            ResourceKey<Blueprint> ENTRANCE_SEALED = key(TemplateKeys.Corridor.Side.ENTRANCE_SEALED);
         }
     }
 

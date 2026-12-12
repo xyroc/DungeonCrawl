@@ -46,9 +46,7 @@ public interface DungeonTypes {
                                 .build())
                         .level(new Range(1, 5))
                         .amount(new Constant(5))
-                        .entrances(new IRandom.Builder<Holder<Blueprint>>()
-                                .add(blueprints.getOrThrow(BlueprintKeys.Corridor.Side.DOOR))
-                                .build()))
+                        .visibleEntrance(true))
                 .build());
     }
 }

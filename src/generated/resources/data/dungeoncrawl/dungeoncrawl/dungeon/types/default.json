@@ -5,16 +5,14 @@
   "secret_rooms": [
     {
       "amount": 5,
-      "entrances": [
-        "dungeoncrawl:corridor/side/door"
-      ],
       "level": {
         "max": 5,
         "min": 1
       },
       "variants": [
         "dungeoncrawl:room/smithy"
-      ]
+      ],
+      "visible_entrance": true
     }
   ],
   "sections": [

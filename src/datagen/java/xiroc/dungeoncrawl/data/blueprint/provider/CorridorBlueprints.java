@@ -44,10 +44,6 @@ public interface CorridorBlueprints {
                         .build())))
                 .build()));
 
-        context.register(BlueprintKeys.Corridor.Side.DOOR, new Blueprint(new BlueprintConfiguration.Builder()
-                .template(TemplateKeys.Corridor.Side.DOOR)
-                .build()));
-
         context.register(BlueprintKeys.Corridor.Side.FIRE, new Blueprint(new BlueprintConfiguration.Builder()
                 .template(TemplateKeys.Corridor.Side.FIRE)
                 .build()));
@@ -64,6 +60,22 @@ public interface CorridorBlueprints {
 
         context.register(BlueprintKeys.Corridor.Side.MASONRY, new Blueprint(new BlueprintConfiguration.Builder()
                 .template(TemplateKeys.Corridor.Side.MASONRY)
+                .build()));
+
+        context.register(BlueprintKeys.Corridor.Side.ENTRANCE_BARRED, new Blueprint(new BlueprintConfiguration.Builder()
+                .template(TemplateKeys.Corridor.Side.ENTRANCE_BARRED)
+                .build()));
+
+        context.register(BlueprintKeys.Corridor.Side.ENTRANCE_BOOKSHELF, new Blueprint(new BlueprintConfiguration.Builder()
+                .template(TemplateKeys.Corridor.Side.ENTRANCE_BOOKSHELF)
+                .build()));
+
+        context.register(BlueprintKeys.Corridor.Side.ENTRANCE_DOOR, new Blueprint(new BlueprintConfiguration.Builder()
+                .template(TemplateKeys.Corridor.Side.ENTRANCE_DOOR)
+                .build()));
+
+        context.register(BlueprintKeys.Corridor.Side.ENTRANCE_SEALED, new Blueprint(new BlueprintConfiguration.Builder()
+                .template(TemplateKeys.Corridor.Side.ENTRANCE_SEALED)
                 .build()));
     }
 }

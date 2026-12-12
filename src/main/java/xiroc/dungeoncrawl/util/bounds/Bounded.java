@@ -15,6 +15,14 @@ public interface Bounded {
 
     int maxZ();
 
+    default int xSpan() {
+        return maxX() - minX() + 1;
+    }
+
+    default int zSpan() {
+        return maxZ() - minZ() + 1;
+    }
+
     default boolean intersects(Bounded bounded) {
         return maxX() >= bounded.minX() && minX() <= bounded.maxX() &&
                 maxY() >= bounded.minY() && minY() <= bounded.maxY() &&

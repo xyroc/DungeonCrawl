@@ -3,20 +3,27 @@
     {
       "style": {
         "segments": [
-          [
-            "dungeoncrawl:corridor/segment/base"
-          ],
-          [
-            "dungeoncrawl:corridor/segment/arch"
-          ]
+          {
+            "hidden_entrances": {
+              "pools": "#dungeoncrawl:corridor/side/entrance/hidden/level_0"
+            },
+            "side_segments": {
+              "pools": "#dungeoncrawl:corridor/side/level_0"
+            },
+            "variants": {
+              "pools": "#dungeoncrawl:corridor/segment/base/level_0"
+            },
+            "visible_entrances": {
+              "pools": "#dungeoncrawl:corridor/side/entrance/visible/level_0"
+            }
+          },
+          {
+            "variants": {
+              "pools": "#dungeoncrawl:corridor/segment/arch/level_0"
+            }
+          }
         ],
-        "side_segments": [
-          "dungeoncrawl:corridor/side/base",
-          "dungeoncrawl:corridor/side/crops",
-          "dungeoncrawl:corridor/side/fire",
-          "dungeoncrawl:corridor/side/flower_pot",
-          "dungeoncrawl:corridor/side/masonry"
-        ]
+        "shuffle_start": true
       }
     }
   ],
@@ -65,25 +72,17 @@
   "secret_rooms": [
     {
       "amount": 1,
-      "entrances": [
-        "dungeoncrawl:corridor/side/door"
-      ],
-      "level": {
-        "max": 2,
-        "min": 1
-      },
       "variants": [
         "dungeoncrawl:room/smithy"
-      ]
+      ],
+      "visible_entrance": true
     },
     {
       "amount": 1,
-      "entrances": [
-        "dungeoncrawl:corridor/side/door"
-      ],
       "variants": [
         "dungeoncrawl:room/bedroom"
-      ]
+      ],
+      "visible_entrance": true
     }
   ],
   "settings": {

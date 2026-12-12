@@ -12,6 +12,24 @@ import xiroc.dungeoncrawl.util.random.IRandom;
 
 public interface BlueprintPools {
 
+    ResourceLocation __CORRIDOR__ = DataGen.resource("corridor");
+    ResourceLocation __CORRIDOR_SEGMENT__ = DataGen.resource(__CORRIDOR__, "segment");
+    ResourceLocation __CORRIDOR_ARCH__ = DataGen.resource(__CORRIDOR_SEGMENT__, "arch");
+    ResourceKey<IRandom<Holder<Blueprint>>> CORRIDOR_SEGMENT_ARCH_LEVEL_0 = key(DataGen.resourceLevel(__CORRIDOR_ARCH__, 0));
+
+    ResourceLocation __CORRIDOR_BASE__ = DataGen.resource(__CORRIDOR_SEGMENT__, "base");
+    ResourceKey<IRandom<Holder<Blueprint>>> CORRIDOR_SEGMENT_BASE_LEVEL_0 = key(DataGen.resourceLevel(__CORRIDOR_BASE__, 0));
+
+    ResourceLocation __CORRIDOR_SIDE__ = DataGen.resource(__CORRIDOR__, "side");
+    ResourceKey<IRandom<Holder<Blueprint>>> CORRIDOR_SIDE_LEVEL_0 = key(DataGen.resourceLevel(__CORRIDOR_SIDE__, 0));
+
+    ResourceLocation __CORRIDOR_SIDE_ENTRANCE__ = DataGen.resource(__CORRIDOR_SIDE__, "entrance");
+    ResourceLocation __CORRIDOR_SIDE_ENTRANCE_HIDDEN__ = DataGen.resource(__CORRIDOR_SIDE_ENTRANCE__, "hidden");
+    ResourceKey<IRandom<Holder<Blueprint>>> CORRIDOR_SIDE_ENTRANCE_HIDDEN_LEVEL_0 = key(DataGen.resourceLevel(__CORRIDOR_SIDE_ENTRANCE_HIDDEN__, 0));
+
+    ResourceLocation __CORRIDOR_SIDE_ENTRANCE_VISIBLE__ = DataGen.resource(__CORRIDOR_SIDE_ENTRANCE__, "visible");
+    ResourceKey<IRandom<Holder<Blueprint>>> CORRIDOR_SIDE_ENTRANCE_VISIBLE_LEVEL_0 = key(DataGen.resourceLevel(__CORRIDOR_SIDE_ENTRANCE_VISIBLE__, 0));
+
     ResourceLocation __PART__ = DataGen.resource("part");
 
     ResourceLocation __CEILING__ = DataGen.resource(__PART__, "ceiling");
@@ -33,6 +51,32 @@ public interface BlueprintPools {
 
     static void generate(BootstrapContext<IRandom<Holder<Blueprint>>> context) {
         var blueprints = context.lookup(DatapackRegistries.BLUEPRINT);
+
+        context.register(CORRIDOR_SEGMENT_ARCH_LEVEL_0, IRandom.<Holder<Blueprint>>builder()
+                .add(blueprints.getOrThrow(BlueprintKeys.Corridor.Segment.ARCH))
+                .build());
+
+        context.register(CORRIDOR_SEGMENT_BASE_LEVEL_0, IRandom.<Holder<Blueprint>>builder()
+                .add(blueprints.getOrThrow(BlueprintKeys.Corridor.Segment.BASE))
+                .build());
+
+        context.register(CORRIDOR_SIDE_LEVEL_0, IRandom.<Holder<Blueprint>>builder()
+                .add(blueprints.getOrThrow(BlueprintKeys.Corridor.Side.BASE), 4)
+                .add(blueprints.getOrThrow(BlueprintKeys.Corridor.Side.CROPS), 2)
+                .add(blueprints.getOrThrow(BlueprintKeys.Corridor.Side.FIRE), 2)
+                .add(blueprints.getOrThrow(BlueprintKeys.Corridor.Side.FLOWER_POT), 2)
+                .add(blueprints.getOrThrow(BlueprintKeys.Corridor.Side.MASONRY), 4)
+                .add(blueprints.getOrThrow(BlueprintKeys.Corridor.Side.ENTRANCE_BOOKSHELF))
+                .build());
+
+        context.register(CORRIDOR_SIDE_ENTRANCE_HIDDEN_LEVEL_0, IRandom.<Holder<Blueprint>>builder()
+                .add(blueprints.getOrThrow(BlueprintKeys.Corridor.Side.ENTRANCE_SEALED))
+                .add(blueprints.getOrThrow(BlueprintKeys.Corridor.Side.ENTRANCE_BOOKSHELF))
+                .build());
+
+        context.register(CORRIDOR_SIDE_ENTRANCE_VISIBLE_LEVEL_0, IRandom.<Holder<Blueprint>>builder()
+                .add(blueprints.getOrThrow(BlueprintKeys.Corridor.Side.ENTRANCE_DOOR))
+                .build());
 
         context.register(CEILING_CENTERED_5X5, IRandom.<Holder<Blueprint>>builder()
                 .add(blueprints.getOrThrow(BlueprintKeys.Part.CEILING_CENTERED_5X5_FLAT))

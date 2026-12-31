@@ -263,10 +263,10 @@ public class DungeonModelBlock {
 
     private static class PropertyHolder {
 
-        public String propertyName, valueName;
+        public final String propertyName, valueName;
 
-        public Property<?> property;
-        public Object value;
+        @Nullable
+        private volatile ResolvedProperty resolved;
 
         public PropertyHolder(String propertyName, String valueName) {
             this.propertyName = propertyName;
@@ -274,34 +274,38 @@ public class DungeonModelBlock {
         }
 
         public PropertyHolder(Property<?> property, Object value) {
-            this.property = property;
             this.propertyName = property.getName();
-            this.value = value;
             this.valueName = value.toString().toLowerCase(Locale.ROOT);
+            this.resolved = new ResolvedProperty(property, value);
         }
 
         @SuppressWarnings("unchecked")
         public <T extends Comparable<T>> BlockState apply(BlockState state) {
-            if (property == null) {
-                for (Property<?> p : state.getProperties()) {
-                    if (p.getName().equals(propertyName)) {
-                        this.property = p;
-                        Optional<?> optional = p.getValue(valueName);
-                        if (optional.isPresent()) {
-                            this.value = optional.get();
-                        } else {
-                            DungeonCrawl.LOGGER.error("Couldn't parse property {} with value {}", p.getName(), valueName);
+            ResolvedProperty cached = this.resolved;
+            if (cached != null && state.hasProperty(cached.property())) {
+                return state.setValue((Property<T>) cached.property(), (T) cached.value());
+            }
+
+            for (Property<?> p : state.getProperties()) {
+                if (p.getName().equals(propertyName)) {
+                    Optional<?> optional = p.getValue(valueName);
+                    if (optional.isPresent()) {
+                        ResolvedProperty resolvedProperty = new ResolvedProperty(p, optional.get());
+                        if (cached == null) {
+                            this.resolved = resolvedProperty;
                         }
-                        break;
+                        return state.setValue((Property<T>) resolvedProperty.property(), (T) resolvedProperty.value());
+                    } else {
+                        DungeonCrawl.LOGGER.error("Couldn't parse property {} with value {}", p.getName(), valueName);
                     }
+                    break;
                 }
             }
 
-            if (state.hasProperty(property)) {
-                return state.setValue((Property<T>) property, (T) value);
-            }
-
             return state;
+        }
+
+        private record ResolvedProperty(Property<?> property, Object value) {
         }
 
     }

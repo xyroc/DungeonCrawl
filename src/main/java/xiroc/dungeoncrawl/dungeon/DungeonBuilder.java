@@ -40,10 +40,11 @@ import xiroc.dungeoncrawl.theme.Theme;
 import xiroc.dungeoncrawl.util.Position2D;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 public class DungeonBuilder {
 
-    public static final DungeonGenerator DEFAULT_GENERATOR = new DefaultDungeonGenerator();
+    public static final Supplier<DungeonGenerator> DEFAULT_GENERATOR = DefaultDungeonGenerator::new;
 
     public Position2D start;
 
@@ -82,7 +83,7 @@ public class DungeonBuilder {
                         generationContext.randomState().sampler()).value();
 
         DungeonType type = DungeonType.randomType(this.generationContext.registryAccess().lookupOrThrow(Registries.BIOME).getKey(this.biome), this.generationContext.random());
-        generateLayout(type, DEFAULT_GENERATOR);
+        generateLayout(type, DEFAULT_GENERATOR.get());
 
         List<DungeonPiece> pieces = Lists.newArrayList();
         DungeonPiece entrance = new DungeonEntrance();

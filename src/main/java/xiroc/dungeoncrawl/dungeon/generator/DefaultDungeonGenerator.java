@@ -45,7 +45,7 @@ public class DefaultDungeonGenerator extends DungeonGenerator {
 
     @Override
     public void initializeLayer(LayerGeneratorSettings settings, DungeonBuilder dungeonBuilder, RandomSource rand, int layer, boolean isLastLayer) {
-        this.layerGenerator = this.type.getLayer(layer).layerType().layerGenerator;
+        this.layerGenerator = this.type.getLayer(layer).layerType().createLayerGenerator();
         this.layerGenerator.initializeLayer(settings, dungeonBuilder, rand, layer, isLastLayer);
     }
 

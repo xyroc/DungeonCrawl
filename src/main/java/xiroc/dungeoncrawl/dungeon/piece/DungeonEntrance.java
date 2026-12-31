@@ -43,7 +43,7 @@ import java.util.List;
 public class DungeonEntrance extends DungeonPiece {
 
     private static final String KEY_SURFACE_HEIGHT = "SurfaceHeight";
-    private Integer surfaceHeight;
+    private volatile Integer surfaceHeight;
 
     public DungeonEntrance() {
         super(ModStructurePieceTypes.ENTRANCE.get());
@@ -67,14 +67,16 @@ public class DungeonEntrance extends DungeonPiece {
             return;
         }
 
-        if (this.surfaceHeight == null) {
-            this.surfaceHeight = worldIn.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x + 4, z + 4);
+        Integer height = this.surfaceHeight;
+        if (height == null) {
+            height = worldIn.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x + 4, z + 4);
+            this.surfaceHeight = height;
         }
         int cursorHeight = y;
 
         DungeonModel staircaseLayer = DungeonModels.KEY_TO_MODEL.get(DungeonModels.STAIRCASE_LAYER);
         Rotation layerRotation = Rotation.NONE;
-        while (cursorHeight < surfaceHeight) {
+        while (cursorHeight < height) {
             buildModel(staircaseLayer, worldIn, structureBoundingBoxIn,
                     new BlockPos(x + 2, cursorHeight, z + 2), randomIn, PlacementConfiguration.DEFAULT, theme, secondaryTheme, stage, layerRotation, true, false);
             layerRotation = layerRotation.getRotated(Rotation.CLOCKWISE_90);
@@ -134,8 +136,9 @@ public class DungeonEntrance extends DungeonPiece {
     @Override
     public void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tagCompound) {
         super.addAdditionalSaveData(context, tagCompound);
-        if (this.surfaceHeight != null) {
-            tagCompound.putInt(KEY_SURFACE_HEIGHT, this.surfaceHeight);
+        Integer height = this.surfaceHeight;
+        if (height != null) {
+            tagCompound.putInt(KEY_SURFACE_HEIGHT, height);
         }
     }
 

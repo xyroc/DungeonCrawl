@@ -22,18 +22,24 @@ import com.google.common.collect.ImmutableMap;
 import xiroc.dungeoncrawl.dungeon.generator.layer.LayerGenerator;
 import xiroc.dungeoncrawl.dungeon.generator.layer.NewLayerGenerator;
 
+import java.util.function.Supplier;
+
 public enum DungeonLayerType {
 
-    DEFAULT(NewLayerGenerator.INSTANCE);
+    DEFAULT(NewLayerGenerator::new);
 
     public static final ImmutableMap<String, DungeonLayerType> NAME_TO_TYPE = new ImmutableMap.Builder<String, DungeonLayerType>()
             .put("default", DEFAULT)
             .build();
 
-    public final LayerGenerator layerGenerator;
+    private final Supplier<LayerGenerator> layerGeneratorFactory;
 
-    DungeonLayerType(LayerGenerator layerGenerator) {
-        this.layerGenerator = layerGenerator;
+    DungeonLayerType(Supplier<LayerGenerator> layerGeneratorFactory) {
+        this.layerGeneratorFactory = layerGeneratorFactory;
+    }
+
+    public LayerGenerator createLayerGenerator() {
+        return this.layerGeneratorFactory.get();
     }
 
 }
